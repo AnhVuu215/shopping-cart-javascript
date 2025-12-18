@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nike Store - Shopping Cart</title>
+    <link rel="stylesheet" href="styles.css">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+</head>
+
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="container">
+            <div class="logo">
+                <img src="images/Logo_NIKE.svg" alt="Nike Logo" class="nike-logo">
+                <span>Nike</span>
+            </div>
+            <div>
+                <nav class="nav">
+                    <a href="#" class="nav-link active">HOME</a>
+                    <a href="#" class="nav-link">ABOUT</a>
+                    <a href="#" class="nav-link">BILLS</a>
+                </nav>
+                <div class="cart-icon" onclick="toggleCart()">
+                    <i class="bi bi-cart-plus"></i>
+                    <span class="cart-badge" id="cartBadge">0</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <div class="container">
+            <!-- Products Section -->
+            <section class="products-section" id="productsSection">
+                <h2 class="section-title">Products</h2>
+                <div class="products-grid" id="productsGrid">
+                    <!-- Products will be rendered here -->
+                </div>
+            </section>
+
+            <!-- Empty Cart State -->
+            <div class="empty-cart" id="emptyCart" style="display: none;">
+                <div class="empty-cart-icon">
+                    <svg viewBox="0 0 200 200" fill="none">
+                        <path
+                            d="M100 180C144.183 180 180 144.183 180 100C180 55.8172 144.183 20 100 20C55.8172 20 20 55.8172 20 100C20 144.183 55.8172 180 100 180Z"
+                            fill="#F5F5F5" />
+                        <path d="M70 60L130 60L140 100L60 100L70 60Z" fill="#E8C468" stroke="#333" stroke-width="3" />
+                        <circle cx="75" cy="105" r="3" fill="#333" />
+                        <circle cx="125" cy="105" r="3" fill="#333" />
+                        <path d="M85 115C85 115 90 110 100 110C110 110 115 115 115 115" stroke="#333" stroke-width="2"
+                            stroke-linecap="round" />
+                        <rect x="95" y="50" width="10" height="15" fill="#333" />
+                    </svg>
+                </div>
+                <h2 class="empty-cart-title">Your Cart Is Empty</h2>
+                <button class="btn-back" onclick="backToShopping()">← Back to Shopping</button>
+            </div>
+        </div>
+    </main>
+
+    <!-- Cart Page (Table Layout) -->
+    <div class="cart-page" id="cartPage" style="display: none;">
+        <div class="container">
+            <div class="cart-table-header">
+                <h2>Shopping Cart</h2>
+            </div>
+
+            <table class="cart-table">
+                <thead>
+                    <tr>
+                        <th>Product Name</th>
+                        <th>Quantity</th>
+                        <th>Subtotal</th>
+                        <th>Total</th>
+                        <th>Clear Cart</th>
+                    </tr>
+                </thead>
+                <tbody id="cartTableBody">
+                    <!-- Cart items will be rendered here -->
+                </tbody>
+            </table>
+
+            <div class="cart-actions">
+                <button class="btn-back-shopping" onclick="backToShopping()">← Back to Shopping</button>
+                <div class="cart-summary">
+                    <div class="cart-total-row">
+                        <span>Total:</span>
+                        <span id="cartTotalAmount">$0</span>
+                    </div>
+                    <button class="btn-buy" onclick="openPurchaseForm()">Buy</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- Bài 7: Form HTML -->
+
+    <div class="modal" id="purchaseModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Thông tin người mua</h2>
+                <button class="close-modal" onclick="closePurchaseForm()">×</button>
+            </div>
+            <form id="purchaseForm" onsubmit="handlePurchase(event)">
+                <div class="form-group">
+                    <label for="firstName">Họ và tên*</label>
+                    <div class="name-inputs">
+                        <input type="text" id="firstName" placeholder="Họ" required>
+                        <input type="text" id="lastName" placeholder="Tên" required>
+                    </div>
+                    <span class="error-message" id="nameError"></span>
+                </div>
+
+                <div class="form-group">
+                    <label for="email">Email*</label>
+                    <input type="email" id="email" placeholder="Email" required>
+                    <span class="error-message" id="emailError"></span>
+                </div>
+
+                <div class="form-group">
+                    <label for="phone">Số điện thoại*</label>
+                    <input type="tel" id="phone" placeholder="Số điện thoại" required>
+                    <span class="error-message" id="phoneError"></span>
+                </div>
+
+                <div class="form-group">
+                    <label>Địa chỉ*</label>
+                    <div class="address-selects">
+                        <select id="province" required onchange="onProvinceChange()">
+                            <option value="">--Chọn Tỉnh/Thành phố--</option>
+                        </select>
+                        <select id="district" required onchange="onDistrictChange()">
+                            <option value="">--Chọn Huyện/Quận--</option>
+                        </select>
+                        <select id="ward" required>
+                            <option value="">--Chọn Phường/Xã--</option>
+                        </select>
+                    </div>
+                    <input type="text" id="street" placeholder="Số nhà" required>
+                    <span class="error-message" id="addressError"></span>
+                </div>
+
+                <div class="form-group">
+                    <label for="note">Lời nhắn</label>
+                    <textarea id="note" rows="4" placeholder="Ghi chú thêm..."></textarea>
+                </div>
+
+                <div class="form-actions">
+                    <button type="button" class="btn-cancel" onclick="closePurchaseForm()">Hủy</button>
+                    <button type="submit" class="btn-confirm">Xác nhận</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+
+    <div class="modal" id="orderHistoryModal">
+        <div class="modal-content order-history-modal">
+            <div class="modal-header">
+                <h2>Lịch sử đơn hàng</h2>
+                <button class="close-modal" onclick="toggleOrderHistory()">×</button>
+            </div>
+        </div>
+    </div>
+
+
+    <script src="js/bai1.js"></script>
+    <script src="js/bai2-3.js"></script>
+    <script src="js/bai4.js"></script>
+    <script src="js/bai5.js"></script>
+    <script src="js/bai6.js"></script>
+    <script src="js/bai8.js"></script>
+    <script src="js/bai9.js"></script>
+    <script src="js/bai10.js"></script>
+    <script src="js/bai11.js"></script>
+    <script src="js/bai12.js"></script>
+    <script src="js/bai14.js"></script>
+    <script src="js/bai15.js"></script>
+    <script src="js/bai16.js"></script>
+    <script src="js/main.js"></script>
+
+
+
+    <!-- Khởi tạo và render sản phẩm khi trang load -->
+    <script>
+        // Chờ DOM load xong mới chạy
+        document.addEventListener('DOMContentLoaded', function () {
+            // Khởi tạo dữ liệu
+            initializeData();
+            // Render sản phẩm
+            renderProducts();
+        });
+    </script>
+
+</body>
+
+</html>
